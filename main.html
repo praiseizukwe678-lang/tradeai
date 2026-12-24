@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeAI</title>
+<style>
+body{background:#0b1220;color:white;font-family:sans-serif;text-align:center;padding:20px}
+.card{background:#16233f;padding:20px;border-radius:15px;margin:10px auto;max-width:400px}
+input,select{width:90%;padding:12px;margin:8px;border-radius:8px;border:none}
+button{width:95%;padding:14px;margin:8px;border:none;border-radius:10px;font-weight:bold}
+.green{background:#22c55e;color:white}
+.blue{background:#3b82f6;color:white}
+.red{background:#ef4444;color:white}
+#profit{font-size:48px;color:#22c55e}
+</style>
+</head>
+<body>
+<h1>🤖 TradeAI</h1>
+<div class="card">
+<div id="profit">$0</div>
+<p id="info">Connect broker first</p>
+<p id="broker">Broker: Not Connected</p>
+</div>
+<div class="card">
+<select id="br"><option>Deriv</option><option>Exness</option><option>XM</option><option>FBS</option></select>
+<input id="login" placeholder="Login ID">
+<input id="pass" type="password" placeholder="Password">
+<button class="blue" onclick="connect()">Connect Broker</button>
+</div>
+<div class="card">
+<input id="target" type="number" value="100" placeholder="Target Profit $">
+<input id="loss" type="number" value="50" placeholder="Max Loss $">
+<button class="green" onclick="start()">▶ START AI</button>
+<button class="red" onclick="location.reload()">⏹ STOP</button>
+</div>
+<script>
+async function connect(){
+let r=await fetch("/connect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({broker:br.value,login:login.value})});
+let d=await r.json(); broker.innerText="Broker: "+d.broker; info.innerText=d.info;
+}
+async function start(){
+let r=await fetch("/start/"+target.value+"/"+loss.value); let d=await r.json(); info.innerText=d.info;
+setInterval(async()=>{
+let r=await fetch("/trade"); let d=await r.json();
+profit.innerText="$"+d.profit; info.innerText=d.info;
+if(!d.running) clearInterval(this);
+},2000);
+}
+</script>
+</body>
+</html>
