@@ -4,7 +4,7 @@ app = Flask(__name__)
 state = {"profit": 0, "running": False, "target": 100, "max_loss": 50, "broker": "Not Connected", "info": "Connect broker first"}
 @app.route("/")
 def home():
-    return render_template("index.html")
+        return open("main.html").read()
 @app.route("/connect", methods=["POST"])
 def connect():
     data = request.json
